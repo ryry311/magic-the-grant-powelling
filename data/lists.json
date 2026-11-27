@@ -1,0 +1,134 @@
+{
+  "cube": {
+    "name": "vintage cube",
+    "url": "https://cubecobra.com/cube/list/52ac6f0d-a1e0-4610-b9cf-612868b27e72"
+  },
+  "decks": [
+    {
+      "name": "Affinity"
+    },
+    {
+      "name": "Artifacts Blue"
+    },
+    {
+      "name": "Amulet"
+    },
+    {
+      "name": "Breakfast"
+    },
+    {
+      "name": "Painter"
+    },
+    {
+      "name": "Cloudpost",
+      "url": "https://www.mtggoldfish.com/archetype/legacy-blue-cloudpost#paper"
+    },
+    {
+      "name": "Merfolk"
+    },
+    {
+      "name": "Storm"
+    },
+    {
+      "name": "Delver"
+    },
+    {
+      "name": "Karn Forge"
+    },
+    {
+      "name": "Doomsday"
+    },
+    {
+      "name": "Broodscale"
+    },
+    {
+      "name": "Eldrazi Aggro"
+    }
+  ],
+  "noncube": [
+    {
+      "name": "Marsh Flats",
+      "qty": 2
+    },
+    {
+      "name": "Verdant Catacombs",
+      "qty": 2
+    },
+    {
+      "name": "Bloodstained Mire",
+      "qty": 1
+    }
+  ],
+  "proxies": [
+    "Black Lotus",
+    "Ancestral Recall",
+    "Time Walk",
+    "Mox Pearl",
+    "Mox Sapphire",
+    "Mox Jet",
+    "Mox Ruby",
+    "Mox Emerald",
+    "Gaea's Cradle",
+    "Timetwister",
+    "Library of Alexandria",
+    "Candelabra of Tawnos",
+    "Mishra's Workshop",
+    "Mox Diamond",
+    "Yawgmoth's Will",
+    "Time Spiral",
+    "Mana Crypt",
+    "Earthcraft",
+    "Wan Shi Tong, Librarian",
+    "Enlightened Tutor",
+    "Sensei's Divining Top",
+    "Memory Jar",
+    "Sheoldred, the Apocalypse",
+    "Oath of Druids",
+    "Time Warp",
+    "Sneak Attack",
+    "Mystical Tutor",
+    "Ocelot Pride",
+    "Ugin, Eye of the Storms",
+    "Etali, Primal Conqueror",
+    "Portal to Phyrexia",
+    "Birds of Paradise",
+    "Fastbond",
+    "Vaultborn Tyrant",
+    "Craterhoof Behemoth",
+    "Natural Order",
+    "Show and Tell",
+    "Strip Mine",
+    "Mana Drain",
+    "Demonic Tutor",
+    "Exploration",
+    "Shallow Grave",
+    "Icetill Explorer",
+    "Leovold, Emissary of Trest",
+    "Agatha's Soul Cauldron",
+    "Bristly Bill, Spine Sower",
+    "Scythecat Cub"
+  ],
+  "need_proxy": [
+    "Savannah",
+    "Scrubland",
+    "Force of Will",
+    "Mishra's Bauble",
+    "Springleaf Drum",
+    "Tamiyo, Inquisitive Student",
+    "Delver of Secrets",
+    "Goblin Welder",
+    "Goblin Engineer"
+  ],
+  "cube_loans": [
+    {
+      "deck": "Broodscale",
+      "location": "vcube",
+      "cards": [
+        "Walking Ballista",
+        "District",
+        "Mite",
+        "Urza's Saga"
+      ]
+    }
+  ]
+}
