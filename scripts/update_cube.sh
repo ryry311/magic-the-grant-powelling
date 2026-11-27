@@ -1,6 +1,6 @@
 #!/bin/sh
-# Re-download the cube list from CubeCobra into data/cube.csv.
+# Re-download the cube list from CubeCobra into collection/data/cube.csv.
 set -e
 cd "$(dirname "$0")/.."
-curl -sSLf "https://cubecobra.com/cube/download/csv/52ac6f0d-a1e0-4610-b9cf-612868b27e72" -o data/cube.csv
-echo "data/cube.csv: $(($(wc -l < data/cube.csv) - 1)) cards"
+curl -sSLf "https://cubecobra.com/cube/download/csv/52ac6f0d-a1e0-4610-b9cf-612868b27e72" -o collection/data/cube.csv
+echo "collection/data/cube.csv: $(($(wc -l < collection/data/cube.csv) - 1)) cards"

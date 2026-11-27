@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ryan's MTG Binder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@500;700&family=Alegreya+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a binder on the game table. Sticky tab strip, then one section per list. Card names show a Scryfall preview on hover. Single dark theme. */
+:root {
+  color-scheme: dark;
+  --felt: #12201b;
+  --felt-raised: #1a2c25;
+  --felt-high: #22382f;
+  --line: #2e4639;
+  --ink: #ece6d6;
+  --ink-dim: #a7b3a6;
+  --gold: #d9b45a;
+  --proxy: #8fb7e8;
+  --need: #e8a27a;
+  --display: "Alegreya SC", "Palatino Linotype", Palatino, Georgia, serif;
+  --body: "Alegreya Sans", "Gill Sans", "Trebuchet MS", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 72px; }
+body { margin: 0; background: radial-gradient(ellipse at 50% -10%, #1f3a2f 0%, var(--felt) 55%) fixed, var(--felt); color: var(--ink); font: 1.02rem/1.5 var(--body); }
+a { color: var(--gold); }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-inline: 20px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 700; margin: 0; text-wrap: balance; }
+
+header.top { padding-block: 44px 20px; display: grid; gap: 10px; }
+header.top h1 { font-size: clamp(2rem, 6vw, 3.2rem); line-height: 1.05; }
+header.top p { margin: 0; color: var(--ink-dim); max-width: 60ch; }
+.stats { display: flex; flex-wrap: wrap; gap: 8px 22px; font-variant-numeric: tabular-nums; color: var(--ink-dim); font-size: .95rem; }
+.stats b { color: var(--ink); font-weight: 700; }
+
+nav.tabs { position: sticky; top: 0; z-index: 5; background: rgb(18 32 27 / .92); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+nav.tabs .wrap { display: flex; gap: 6px 18px; align-items: center; flex-wrap: wrap; padding-block: 10px; }
+nav.tabs a { color: var(--ink-dim); text-decoration: none; font-weight: 500; }
+nav.tabs a:hover { color: var(--ink); }
+nav.tabs input { margin-left: auto; min-width: 0; width: min(260px, 100%); background: var(--felt-raised); border: 1px solid var(--line); color: var(--ink); border-radius: 6px; padding: 6px 10px; font: inherit; }
+
+main { display: grid; gap: 52px; padding-block: 36px 80px; }
+section { display: grid; gap: 16px; }
+.head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.head h2 { font-size: 1.7rem; }
+.head .meta { color: var(--ink-dim); font-size: .95rem; font-variant-numeric: tabular-nums; }
+.head .meta a { margin-left: 4px; }
+
+/* Decks */
+.decks { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+.deck { background: var(--felt-raised); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; display: grid; gap: 4px; }
+.deck .name { font-family: var(--display); font-size: 1.15rem; }
+.deck .sub { font-size: .85rem; color: var(--ink-dim); }
+
+/* Cube */
+.groups { columns: 3 260px; column-gap: 28px; }
+.group { break-inside: avoid; margin-bottom: 22px; }
+.group h3 { font-size: 1.05rem; color: var(--gold); display: flex; justify-content: space-between; border-bottom: 1px solid var(--line); padding-bottom: 4px; margin-bottom: 6px; }
+.group h3 span { font-family: var(--mono); font-size: .8rem; color: var(--ink-dim); font-weight: 400; }
+ul.cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
+ul.cards li { display: flex; align-items: center; gap: 8px; padding: 2px 4px; border-radius: 4px; min-width: 0; }
+ul.cards li:hover { background: var(--felt-high); }
+.qty { font-family: var(--mono); font-size: .8rem; color: var(--ink-dim); width: 1.6em; flex: none; }
+.cn { cursor: default; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.badge { margin-left: auto; flex: none; font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 1px 6px; border-radius: 99px; }
+.badge.proxy { color: var(--proxy); border: 1px solid currentColor; }
+.badge.need { color: var(--need); border: 1px solid currentColor; }
+.badge.loan { color: var(--gold); border: 1px solid currentColor; }
+
+/* Proxies */
+.split { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+.panel { background: var(--felt-raised); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: grid; gap: 10px; min-width: 0; }
+.panel h3 { font-size: 1.15rem; display: flex; justify-content: space-between; align-items: baseline; }
+.panel h3 span { font-family: var(--mono); font-size: .8rem; color: var(--ink-dim); font-weight: 400; }
+.panel ul.cards { columns: 2 200px; display: block; }
+.panel ul.cards li { break-inside: avoid; }
+.bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--proxy); }
+.note { color: var(--ink-dim); font-size: .9rem; margin: 0; }
+
+/* Collection table */
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+th, td { text-align: left; padding: 6px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-weight: 700; color: var(--ink-dim); font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; background: var(--felt-raised); position: sticky; top: 0; }
+td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; }
+.empty { border: 1px dashed var(--line); border-radius: 10px; padding: 20px; display: grid; gap: 8px; color: var(--ink-dim); }
+.empty strong { color: var(--ink); }
+code { font-family: var(--mono); font-size: .88em; background: var(--felt-high); padding: 1px 5px; border-radius: 4px; }
+
+/* Preview */
+#preview { position: fixed; z-index: 10; width: 244px; aspect-ratio: 488 / 680; border-radius: 12px; pointer-events: none; box-shadow: 0 16px 40px rgb(0 0 0 / .6); background: var(--felt-high); }
+.hidden-by-search { display: none !important; }
+
+@media (max-width: 720px) {
+  .wrap { padding-inline: 16px; }
+  .split { grid-template-columns: minmax(0, 1fr); }
+  nav.tabs input { margin-left: 0; width: 100%; }
+}
+@media (hover: none) { #preview { display: none !important; } }
+</style>
+</head>
+<body>
+<header class="top wrap">
+  <h1>Ryan's MTG Binder</h1>
+  <p>Decks, the vintage cube, proxies and loans in one place. Hover a card name to see it.</p>
+  <div class="stats" id="stats"></div>
+</header>
+
+<nav class="tabs" aria-label="Sections">
+  <div class="wrap">
+    <a href="#decks">Decks</a><a href="#cube">Cube</a><a href="#proxies">Proxies</a><a href="#loans">Loans</a><a href="#collection">Collection</a>
+    <input id="q" type="search" placeholder="Find a card" aria-label="Find a card">
+  </div>
+</nav>
+
+<main class="wrap">
+  <section id="decks">
+    <div class="head"><h2>Decks</h2><span class="meta" id="decks-meta"></span></div>
+    <div class="decks" id="decks-list"></div>
+  </section>
+
+  <section id="cube">
+    <div class="head"><h2>Vintage cube</h2><span class="meta" id="cube-meta"></span></div>
+    <div class="groups" id="cube-list"></div>
+  </section>
+
+  <section id="proxies">
+    <div class="head"><h2>Proxies</h2><span class="meta" id="proxy-meta"></span></div>
+    <div class="split">
+      <div class="panel"><h3>Printed <span id="proxy-count"></span></h3><ul class="cards" id="proxy-list"></ul></div>
+      <div class="panel"><h3>Still to print <span id="need-count"></span></h3><div class="bar"><i id="proxy-bar"></i></div><ul class="cards" id="need-list"></ul></div>
+    </div>
+  </section>
+
+  <section id="loans">
+    <div class="head"><h2>Loans and extras</h2></div>
+    <div class="split">
+      <div class="panel" id="loan-panel"></div>
+      <div class="panel"><h3>Not in the cube <span id="noncube-count"></span></h3><ul class="cards" id="noncube-list"></ul></div>
+    </div>
+  </section>
+
+  <section id="collection">
+    <div class="head"><h2>Collection</h2><span class="meta" id="coll-meta"></span></div>
+    <div id="coll-body"></div>
+  </section>
+</main>
+<img id="preview" alt="" hidden>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+
+// Small CSV parser that handles quoted fields with commas and doubled quotes.
+function parseCSV(text) {
+  const rows = []; let row = [], f = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ",") { row.push(f); f = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(f); rows.push(row); row = []; f = ""; }
+    else f += c;
+  }
+  if (f || row.length) { row.push(f); rows.push(row); }
+  const [head, ...body] = rows.filter(r => r.some(x => x !== ""));
+  return body.map(r => Object.fromEntries(head.map((h, i) => [h.trim(), r[i] ?? ""])));
+}
+
+// Card name element. Scryfall image comes from set+number when we have it, else the name.
+function card(name, opts = {}) {
+  const img = opts.set && opts.num
+    ? `https://api.scryfall.com/cards/${encodeURIComponent(opts.set)}/${encodeURIComponent(opts.num)}?format=image&version=normal`
+    : `https://api.scryfall.com/cards/named?exact=${encodeURIComponent(name)}&format=image&version=normal`;
+  return `<span class="cn" data-img="${esc(img)}" tabindex="0">${esc(name)}</span>`;
+}
+function li(name, { qty, badge, set, num } = {}) {
+  return `<li data-name="${esc(norm(name))}">${qty != null ? `<span class="qty">${qty}×</span>` : ""}${card(name, { set, num })}${badge ? `<span class="badge ${badge}">${badge}</span>` : ""}</li>`;
+}
+
+// Cube grouping. First matching rule wins.
+const GROUPS = [
+  ["Power", c => /^(Black Lotus|Ancestral Recall|Time Walk|Timetwister|Mox (Pearl|Sapphire|Jet|Ruby|Emerald))$/.test(c.name)],
+  ["Dual lands", c => /^(Tundra|Underground Sea|Badlands|Taiga|Savannah|Scrubland|Volcanic Island|Bayou|Plateau|Tropical Island)$/.test(c.name)],
+  ["Fetch lands", c => /(Flooded Strand|Marsh Flats|Windswept Heath|Arid Mesa|Polluted Delta|Scalding Tarn|Misty Rainforest|Verdant Catacombs|Bloodstained Mire|Wooded Foothills|Prismatic Vista)/.test(c.name)],
+  ["Shock lands", c => /^(Hallowed Fountain|Godless Shrine|Sacred Foundry|Temple Garden|Steam Vents|Breeding Pool|Blood Crypt|Overgrown Tomb|Stomping Ground|Watery Grave)$/.test(c.name)],
+  ["Surveil lands", c => /^(Commercial District|Elegant Parlor|Hedge Maze|Lush Portico|Meticulous Archive|Raucous Theater|Shadowy Backstreet|Thundering Falls|Undercity Sewers|Underground Mortuary)$/.test(c.name)],
+  ["Tri-lands", c => /Triome|Jetmir's Garden|Raffine's Tower|Spara's Headquarters|Xander's Lounge|Ziatora's Proving Ground/.test(c.name)],
+  ["Other lands", c => /Land/.test(c.Type)],
+  ["Fast mana", c => /Mox|Sol Ring|Mana Crypt|Mana Vault|Lion's Eye Diamond|Lotus Petal|Monolith|Key$/.test(c.name)],
+  ["Talismans", c => /^Talisman/.test(c.name)],
+  ["Other artifacts", c => /Artifact/.test(c.Type)],
+  ["Spells and creatures", () => true],
+];
+
+async function load(path, kind) {
+  const r = await fetch(path, { cache: "no-cache" });
+  if (!r.ok) throw new Error(`${path}: ${r.status}`);
+  return kind === "json" ? r.json() : r.text();
+}
+
+(async function main() {
+  const lists = await load("data/lists.json", "json");
+  const cube = parseCSV(await load("data/cube.csv")).filter(c => c.board === "mainboard");
+  const proxySet = new Set(lists.proxies.map(norm));
+  const needSet = new Set(lists.need_proxy.map(norm));
+  const loanSet = new Set(lists.cube_loans.flatMap(l => l.cards).map(norm));
+  const badgeFor = n => proxySet.has(norm(n)) ? "proxy" : needSet.has(norm(n)) ? "need" : loanSet.has(norm(n)) ? "loan" : "";
+
+  // Decks
+  $("decks-list").innerHTML = lists.decks.map(d => `<div class="deck" data-name="${esc(norm(d.name))}"><span class="name">${esc(d.name)}</span>
+    <span class="sub">${d.url ? `<a href="${esc(d.url)}" target="_blank" rel="noopener">List on MTGGoldfish</a>` : "No list yet"}</span></div>`).join("");
+  $("decks-meta").textContent = `${lists.decks.length} decks`;
+
+  // Cube: merge duplicates, group, sort by CMC then name.
+  const merged = new Map();
+  for (const c of cube) { const m = merged.get(c.name); m ? m.qty++ : merged.set(c.name, { ...c, qty: 1 }); }
+  const buckets = GROUPS.map(([label]) => [label, []]);
+  for (const c of merged.values()) buckets[GROUPS.findIndex(([, test]) => test(c))][1].push(c);
+  $("cube-list").innerHTML = buckets.filter(([, cs]) => cs.length).map(([label, cs]) => {
+    cs.sort((a, b) => (+a.CMC - +b.CMC) || a.name.localeCompare(b.name));
+    const n = cs.reduce((s, c) => s + c.qty, 0);
+    return `<div class="group"><h3>${label}<span>${n}</span></h3><ul class="cards">${cs.map(c =>
+      li(c.name, { qty: c.qty, badge: badgeFor(c.name), set: c.Set, num: c["Collector Number"] })).join("")}</ul></div>`;
+  }).join("");
+  const proxiedInCube = [...merged.keys()].filter(n => proxySet.has(norm(n))).length;
+  $("cube-meta").innerHTML = `${cube.length} cards · ${proxiedInCube} unique proxied · <a href="${esc(lists.cube.url)}" target="_blank" rel="noopener">CubeCobra</a>`;
+
+  // Proxies
+  const sortAZ = a => [...a].sort((x, y) => x.localeCompare(y));
+  $("proxy-list").innerHTML = sortAZ(lists.proxies).map(n => li(n)).join("");
+  $("need-list").innerHTML = sortAZ(lists.need_proxy).map(n => li(n)).join("");
+  const have = lists.proxies.length, need = lists.need_proxy.length;
+  $("proxy-count").textContent = have; $("need-count").textContent = need;
+  $("proxy-bar").style.width = `${Math.round(100 * have / (have + need))}%`;
+  $("proxy-meta").textContent = `${have} of ${have + need} printed`;
+
+  // Loans and non-cube
+  $("loan-panel").innerHTML = lists.cube_loans.map(l => `<h3>${esc(l.deck)} <span>borrowed from ${esc(l.location)}</span></h3>
+    <ul class="cards">${l.cards.map(n => li(n)).join("")}</ul>`).join("");
+  $("noncube-list").innerHTML = lists.noncube.map(c => li(c.name, { qty: c.qty })).join("");
+  $("noncube-count").textContent = lists.noncube.reduce((s, c) => s + c.qty, 0);
+
+  $("stats").innerHTML = `<span><b>${lists.decks.length}</b> decks</span><span><b>${cube.length}</b> cube cards</span><span><b>${have}</b> proxies</span><span><b>${need}</b> to print</span>`;
+
+  // Collection: data/collection.csv from a TCGplayer export, if present.
+  try {
+    const rows = parseCSV(await load("data/collection.csv"));
+    const cols = Object.keys(rows[0] || {});
+    const pick = (...re) => cols.find(c => re.some(r => r.test(c)));
+    const nameC = pick(/^(product )?name$/i, /name/i), qtyC = pick(/quantity|qty|count/i), setC = pick(/^set( name)?$/i, /set/i),
+          condC = pick(/condition/i), priceC = pick(/market price|price/i);
+    const shown = [qtyC, nameC, setC, condC, priceC].filter(Boolean);
+    const total = qtyC ? rows.reduce((s, r) => s + (+r[qtyC] || 0), 0) : rows.length;
+    $("coll-meta").textContent = `${total} cards · ${rows.length} rows`;
+    $("coll-body").innerHTML = `<div class="table-wrap"><table><thead><tr>${shown.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${
+      rows.map(r => `<tr data-name="${esc(norm(r[nameC] || ""))}">${shown.map(c => c === nameC ? `<td>${card(r[c])}</td>`
+        : `<td class="${c === qtyC || c === priceC ? "num" : ""}">${esc(r[c])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  } catch {
+    $("coll-body").innerHTML = `<div class="empty"><strong>No collection file yet.</strong>
+      <span>Export your collection from TCGplayer as CSV and save it as <code>data/collection.csv</code>. This section fills in on its own.</span></div>`;
+  }
+})().catch(e => { document.querySelector("main").insertAdjacentHTML("afterbegin", `<p class="note">Couldn't load the lists (${esc(e.message)}). Open this page from a web server, not the file directly.</p>`); });
+
+// Search filters every list row, deck tile and table row by name.
+$("q").addEventListener("input", e => {
+  const q = norm(e.target.value.trim());
+  document.querySelectorAll("[data-name]").forEach(el => el.classList.toggle("hidden-by-search", !!q && !el.dataset.name.includes(q)));
+  document.querySelectorAll(".group, .panel").forEach(g => {
+    const items = g.querySelectorAll("li[data-name]");
+    if (items.length) g.classList.toggle("hidden-by-search", !!q && ![...items].some(li => !li.classList.contains("hidden-by-search")));
+  });
+});
+
+// Hover preview.
+const pv = $("preview");
+function show(el, x, y) {
+  if (pv.dataset.src !== el.dataset.img) { pv.src = el.dataset.img; pv.dataset.src = el.dataset.img; }
+  const w = 244, h = 340, pad = 18;
+  pv.style.left = Math.min(x + pad, innerWidth - w - 8) + "px";
+  pv.style.top = Math.max(8, Math.min(y - h / 2, innerHeight - h - 8)) + "px";
+  pv.hidden = false;
+}
+document.addEventListener("mouseover", e => { const el = e.target.closest(".cn"); if (el) show(el, e.clientX, e.clientY); });
+document.addEventListener("mousemove", e => { if (!pv.hidden && e.target.closest(".cn")) show(e.target.closest(".cn"), e.clientX, e.clientY); });
+document.addEventListener("mouseout", e => { if (e.target.closest(".cn")) pv.hidden = true; });
+document.addEventListener("focusin", e => { const el = e.target.closest(".cn"); if (el) { const r = el.getBoundingClientRect(); show(el, r.right, r.top + r.height / 2); } });
+document.addEventListener("focusout", e => { if (e.target.closest(".cn")) pv.hidden = true; });
+</script>
+</body>
+</html>
