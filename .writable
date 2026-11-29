@@ -1,2 +1,6 @@
 # Files static.py (nayr) lets the page overwrite with PUT
 christmas/cards.json
+collection/data/decks.json
+collection/data/cube.csv
+collection/data/lists.json
+collection/data/collection.csv

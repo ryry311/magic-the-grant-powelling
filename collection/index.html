@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@500;700&family=Alegreya+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: a binder on the game table. Sticky tab strip, then one section per list. Card names show a Scryfall preview on hover. Single dark theme. */
+/* Layout: a binder on the game table. Page tabs top right switch between views (decks is home). Card names show a Scryfall preview on hover. Single dark theme. */
 :root {
   color-scheme: dark;
   --felt: #12201b;
@@ -20,29 +20,27 @@
   --gold: #d9b45a;
   --proxy: #8fb7e8;
   --need: #e8a27a;
+  --bad: #ef7f7f;
   --display: "Alegreya SC", "Palatino Linotype", Palatino, Georgia, serif;
   --body: "Alegreya Sans", "Gill Sans", "Trebuchet MS", system-ui, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
 }
 * { box-sizing: border-box; }
-html { scroll-padding-top: 72px; }
 body { margin: 0; background: radial-gradient(ellipse at 50% -10%, #1f3a2f 0%, var(--felt) 55%) fixed, var(--felt); color: var(--ink); font: 1.02rem/1.5 var(--body); }
 a { color: var(--gold); }
 a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .wrap { max-width: 1120px; margin: 0 auto; padding-inline: 20px; }
 h1, h2, h3 { font-family: var(--display); font-weight: 700; margin: 0; text-wrap: balance; }
 
-header.top { padding-block: 44px 20px; display: grid; gap: 10px; }
+header.top { padding-block: 40px 8px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 32px; }
+header.top > div { display: grid; gap: 10px; }
 header.top h1 { font-size: clamp(2rem, 6vw, 3.2rem); line-height: 1.05; }
 header.top p { margin: 0; color: var(--ink-dim); max-width: 60ch; }
-.stats { display: flex; flex-wrap: wrap; gap: 8px 22px; font-variant-numeric: tabular-nums; color: var(--ink-dim); font-size: .95rem; }
-.stats b { color: var(--ink); font-weight: 700; }
 
-nav.tabs { position: sticky; top: 0; z-index: 5; background: rgb(18 32 27 / .92); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
-nav.tabs .wrap { display: flex; gap: 6px 18px; align-items: center; flex-wrap: wrap; padding-block: 10px; }
-nav.tabs a { color: var(--ink-dim); text-decoration: none; font-weight: 500; }
-nav.tabs a:hover { color: var(--ink); }
-nav.tabs input { margin-left: auto; min-width: 0; width: min(260px, 100%); background: var(--felt-raised); border: 1px solid var(--line); color: var(--ink); border-radius: 6px; padding: 6px 10px; font: inherit; }
+nav.tabs { display: flex; gap: 6px 20px; flex-wrap: wrap; padding-top: 10px; }
+nav.tabs a { color: var(--ink-dim); text-decoration: none; font-weight: 500; font-size: 1.05rem; }
+nav.tabs a:hover, nav.tabs a[aria-current] { color: var(--ink); }
+nav.tabs a[aria-current] { text-decoration: underline 2px var(--gold); text-underline-offset: 6px; }
 
 main { display: grid; gap: 52px; padding-block: 36px 80px; }
 section { display: grid; gap: 16px; }
@@ -51,11 +49,32 @@ section { display: grid; gap: 16px; }
 .head .meta { color: var(--ink-dim); font-size: .95rem; font-variant-numeric: tabular-nums; }
 .head .meta a { margin-left: 4px; }
 
-/* Decks */
-.decks { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
-.deck { background: var(--felt-raised); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; display: grid; gap: 4px; }
-.deck .name { font-family: var(--display); font-size: 1.15rem; }
-.deck .sub { font-size: .85rem; color: var(--ink-dim); }
+section[hidden] { display: none; }
+
+/* Decks: deck picker on the left, editor on the right. Saved to data/decks.json with PUT. */
+.deck-app { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 28px; align-items: start; }
+.deck-nav { display: grid; gap: 2px; position: sticky; top: 20px; }
+.deck-nav button { display: flex; justify-content: space-between; gap: 8px; text-align: left; background: none; border: 1px solid transparent; color: var(--ink-dim); padding: 7px 10px; border-radius: 6px; font: inherit; cursor: pointer; }
+.deck-nav button:hover { color: var(--ink); }
+.deck-nav button.on { background: var(--felt-raised); border-color: var(--line); color: var(--ink); }
+.deck-nav button span { font-family: var(--mono); font-size: .8rem; color: var(--ink-dim); }
+.deck-nav h3 { font-size: .78rem; font-family: var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-dim); margin: 12px 10px 4px; }
+.deck-nav h3:first-child { margin-top: 0; }
+.field select { background: var(--felt-raised); border: 1px solid var(--line); color: var(--ink); border-radius: 6px; padding: 8px 10px; font: inherit; }
+.deck-nav button.new { color: var(--gold); border: 1px dashed var(--line); margin-top: 8px; justify-content: center; }
+.editor { display: grid; gap: 16px; min-width: 0; }
+.editor .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+input.title { flex: 1; min-width: 0; font: 700 1.7rem var(--display); background: transparent; border: none; border-bottom: 1px solid var(--line); color: var(--ink); padding: 2px 0; }
+.field { display: grid; gap: 4px; }
+.field > span { font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-dim); }
+.field input, .field textarea { width: 100%; background: var(--felt-raised); border: 1px solid var(--line); color: var(--ink); border-radius: 6px; padding: 8px 10px; font: inherit; }
+.field textarea { resize: vertical; }
+textarea.list { font-family: var(--mono); font-size: .86rem; line-height: 1.55; min-height: 480px; }
+.edit-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+button.ghost { background: none; border: 1px solid var(--line); color: var(--ink-dim); border-radius: 6px; padding: 6px 12px; font: inherit; cursor: pointer; }
+button.ghost:hover { color: var(--need); border-color: var(--need); }
+.save-state { color: var(--ink-dim); font-size: .85rem; }
+.save-state.bad { color: var(--need); }
 
 /* Cube */
 .groups { columns: 3 260px; column-gap: 28px; }
@@ -70,17 +89,21 @@ ul.cards li:hover { background: var(--felt-high); }
 .badge { margin-left: auto; flex: none; font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 1px 6px; border-radius: 99px; }
 .badge.proxy { color: var(--proxy); border: 1px solid currentColor; }
 .badge.need { color: var(--need); border: 1px solid currentColor; }
-.badge.loan { color: var(--gold); border: 1px solid currentColor; }
+.badge.bad { color: var(--bad); border: 1px solid currentColor; }
 
-/* Proxies */
-.split { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 28px; align-items: start; }
-.panel { background: var(--felt-raised); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: grid; gap: 10px; min-width: 0; }
-.panel h3 { font-size: 1.15rem; display: flex; justify-content: space-between; align-items: baseline; }
-.panel h3 span { font-family: var(--mono); font-size: .8rem; color: var(--ink-dim); font-weight: 400; }
-.panel ul.cards { columns: 2 200px; display: block; }
-.panel ul.cards li { break-inside: avoid; }
-.bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
-.bar i { display: block; height: 100%; background: var(--proxy); }
+/* Cube editor */
+.cube-add { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
+.cube-add input { flex: 0 1 320px; min-width: 0; background: var(--felt-raised); border: 1px solid var(--line); color: var(--ink); border-radius: 6px; padding: 6px 10px; font: inherit; }
+.cube-add form { display: flex; gap: 8px; flex: 0 1 400px; min-width: 0; }
+.cube-add form input { flex: 1; }
+.cube-add button.ghost:hover { color: var(--gold); border-color: var(--gold); }
+button.badge { background: none; font-family: inherit; cursor: pointer; color: var(--ink-dim); border: 1px dashed var(--line); }
+button.badge.mark { opacity: 0; }
+ul.cards li:hover button.badge.mark, button.badge.mark:focus-visible { opacity: 1; }
+button.x { flex: none; background: none; border: none; color: var(--ink-dim); font: inherit; line-height: 1; padding: 0 2px; cursor: pointer; opacity: 0; }
+ul.cards li:hover button.x, button.x:focus-visible { opacity: 1; }
+button.x:hover { color: var(--need); }
+
 .note { color: var(--ink-dim); font-size: .9rem; margin: 0; }
 
 /* Collection table */
@@ -88,6 +111,20 @@ ul.cards li:hover { background: var(--felt-high); }
 table { border-collapse: collapse; width: 100%; font-size: .95rem; }
 th, td { text-align: left; padding: 6px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
 th { font-weight: 700; color: var(--ink-dim); font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; background: var(--felt-raised); position: sticky; top: 0; }
+td.art { padding: 3px 6px 3px 12px; width: 1px; cursor: default; }
+td.art img { display: block; width: 52px; height: 38px; object-fit: cover; border-radius: 4px; background: var(--felt-high); }
+th button.sort { all: unset; cursor: pointer; }
+th button.sort:hover { color: var(--ink); }
+th button.sort:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+th[aria-sort] { color: var(--gold); }
+td input.qty-in, td input.ver-in { background: transparent; border: 1px solid transparent; color: inherit; font: inherit; border-radius: 4px; padding: 2px 6px; }
+td input.qty-in { width: 4.2em; font-family: var(--mono); text-align: right; }
+td.ver { width: 100%; }
+td input.ver-in { width: 100%; min-width: 24ch; }
+td input.qty-in:hover, td input.ver-in:hover { border-color: var(--line); }
+td input.qty-in:focus, td input.ver-in:focus { border-color: var(--line); background: var(--felt-raised); outline: none; }
+tr:hover button.x { opacity: 1; }
+th.num { text-align: right; }
 td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; }
 .empty { border: 1px dashed var(--line); border-radius: 10px; padding: 20px; display: grid; gap: 8px; color: var(--ink-dim); }
 .empty strong { color: var(--ink); }
@@ -95,59 +132,50 @@ code { font-family: var(--mono); font-size: .88em; background: var(--felt-high);
 
 /* Preview */
 #preview { position: fixed; z-index: 10; width: 244px; aspect-ratio: 488 / 680; border-radius: 12px; pointer-events: none; box-shadow: 0 16px 40px rgb(0 0 0 / .6); background: var(--felt-high); }
-.hidden-by-search { display: none !important; }
 
 @media (max-width: 720px) {
   .wrap { padding-inline: 16px; }
-  .split { grid-template-columns: minmax(0, 1fr); }
-  nav.tabs input { margin-left: 0; width: 100%; }
+  .deck-app, .edit-split { grid-template-columns: minmax(0, 1fr); }
+  .deck-nav { position: static; }
 }
 @media (hover: none) { #preview { display: none !important; } }
 </style>
 </head>
 <body>
 <header class="top wrap">
-  <h1>Ryan's MTG Binder</h1>
-  <p>Decks, the vintage cube, proxies and loans in one place. Hover a card name to see it.</p>
-  <div class="stats" id="stats"></div>
-</header>
-
-<nav class="tabs" aria-label="Sections">
-  <div class="wrap">
-    <a href="#decks">Decks</a><a href="#cube">Cube</a><a href="#proxies">Proxies</a><a href="#loans">Loans</a><a href="#collection">Collection</a>
-    <input id="q" type="search" placeholder="Find a card" aria-label="Find a card">
+  <div>
+    <h1>Ryan's MTG Binder</h1>
+    <p>Decks, the vintage cube and the collection in one place.</p>
   </div>
-</nav>
+  <nav class="tabs" aria-label="Pages"><a href="#decks">Decks</a><a href="#cube">Vintage Cube</a><a href="#collection">Collection</a></nav>
+</header>
 
 <main class="wrap">
   <section id="decks">
-    <div class="head"><h2>Decks</h2><span class="meta" id="decks-meta"></span></div>
-    <div class="decks" id="decks-list"></div>
+    <div class="deck-app">
+      <nav class="deck-nav" id="deck-nav" aria-label="Decks"></nav>
+      <div class="editor" id="editor"></div>
+    </div>
   </section>
 
   <section id="cube">
-    <div class="head"><h2>Vintage cube</h2><span class="meta" id="cube-meta"></span></div>
+    <div class="head"><h2>Vintage Cube</h2><span class="meta" id="cube-meta"></span><span class="save-state" id="cube-state"></span></div>
+    <form class="cube-add" id="cube-add" autocomplete="off">
+      <input id="cube-q" list="cube-ac" placeholder="Add a card to the cube" aria-label="Add a card to the cube">
+      <datalist id="cube-ac"></datalist><button type="submit" class="ghost">Add</button>
+      <span class="note">Click a card's tag to cycle proxy → to print → none. × removes one copy.</span>
+    </form>
     <div class="groups" id="cube-list"></div>
   </section>
 
-  <section id="proxies">
-    <div class="head"><h2>Proxies</h2><span class="meta" id="proxy-meta"></span></div>
-    <div class="split">
-      <div class="panel"><h3>Printed <span id="proxy-count"></span></h3><ul class="cards" id="proxy-list"></ul></div>
-      <div class="panel"><h3>Still to print <span id="need-count"></span></h3><div class="bar"><i id="proxy-bar"></i></div><ul class="cards" id="need-list"></ul></div>
-    </div>
-  </section>
-
-  <section id="loans">
-    <div class="head"><h2>Loans and extras</h2></div>
-    <div class="split">
-      <div class="panel" id="loan-panel"></div>
-      <div class="panel"><h3>Not in the cube <span id="noncube-count"></span></h3><ul class="cards" id="noncube-list"></ul></div>
-    </div>
-  </section>
-
   <section id="collection">
-    <div class="head"><h2>Collection</h2><span class="meta" id="coll-meta"></span></div>
+    <div class="head"><h2>Collection</h2><span class="meta" id="coll-meta"></span><span class="save-state" id="coll-state"></span></div>
+    <div class="cube-add">
+      <input id="coll-filter" type="search" placeholder="Filter by name or version (foil, Revised…)" aria-label="Filter the collection">
+      <form id="coll-add" autocomplete="off"><input id="coll-q" list="coll-ac" placeholder="Add a card" aria-label="Add a card to the collection">
+        <datalist id="coll-ac"></datalist><button type="submit" class="ghost">Add</button></form>
+      <button type="button" class="ghost" id="coll-prices">Update prices</button>
+    </div>
     <div id="coll-body"></div>
   </section>
 </main>
@@ -174,15 +202,19 @@ function parseCSV(text) {
   return body.map(r => Object.fromEntries(head.map((h, i) => [h.trim(), r[i] ?? ""])));
 }
 
-// Card name element. Scryfall image comes from set+number when we have it, else the name.
+// Card name element. Scryfall image comes from a given URL, else set+number when we have it, else the name.
 function card(name, opts = {}) {
-  const img = opts.set && opts.num
+  const img = opts.img || opts.set && opts.num
     ? `https://api.scryfall.com/cards/${encodeURIComponent(opts.set)}/${encodeURIComponent(opts.num)}?format=image&version=normal`
     : `https://api.scryfall.com/cards/named?exact=${encodeURIComponent(name)}&format=image&version=normal`;
   return `<span class="cn" data-img="${esc(img)}" tabindex="0">${esc(name)}</span>`;
 }
-function li(name, { qty, badge, set, num } = {}) {
-  return `<li data-name="${esc(norm(name))}">${qty != null ? `<span class="qty">${qty}×</span>` : ""}${card(name, { set, num })}${badge ? `<span class="badge ${badge}">${badge}</span>` : ""}</li>`;
+// Table cell with a small art crop; hovering anywhere in the cell shows the full card. URLs come from the CSV.
+function artCell(img, art) {
+  return img ? `<td class="art" data-img="${esc(img)}"><img src="${esc(art)}" alt="" loading="lazy"></td>` : `<td class="art"></td>`;
+}
+function li(name, { qty, badge, label, set, num, img } = {}) {
+  return `<li data-name="${esc(norm(name))}">${qty != null ? `<span class="qty">${qty}×</span>` : ""}${card(name, { set, num, img })}${badge ? `<span class="badge ${badge}">${esc(label || badge)}</span>` : ""}</li>`;
 }
 
 // Cube grouping. First matching rule wins.
@@ -208,76 +240,350 @@ async function load(path, kind) {
 
 (async function main() {
   const lists = await load("data/lists.json", "json");
-  const cube = parseCSV(await load("data/cube.csv")).filter(c => c.board === "mainboard");
+  const cubeRows = parseCSV(await load("data/cube.csv"));
   const proxySet = new Set(lists.proxies.map(norm));
-  const needSet = new Set(lists.need_proxy.map(norm));
-  const loanSet = new Set(lists.cube_loans.flatMap(l => l.cards).map(norm));
-  const badgeFor = n => proxySet.has(norm(n)) ? "proxy" : needSet.has(norm(n)) ? "need" : loanSet.has(norm(n)) ? "loan" : "";
 
-  // Decks
-  $("decks-list").innerHTML = lists.decks.map(d => `<div class="deck" data-name="${esc(norm(d.name))}"><span class="name">${esc(d.name)}</span>
-    <span class="sub">${d.url ? `<a href="${esc(d.url)}" target="_blank" rel="noopener">List on MTGGoldfish</a>` : "No list yet"}</span></div>`).join("");
-  $("decks-meta").textContent = `${lists.decks.length} decks`;
-
-  // Cube: merge duplicates, group, sort by CMC then name.
-  const merged = new Map();
-  for (const c of cube) { const m = merged.get(c.name); m ? m.qty++ : merged.set(c.name, { ...c, qty: 1 }); }
-  const buckets = GROUPS.map(([label]) => [label, []]);
-  for (const c of merged.values()) buckets[GROUPS.findIndex(([, test]) => test(c))][1].push(c);
-  $("cube-list").innerHTML = buckets.filter(([, cs]) => cs.length).map(([label, cs]) => {
-    cs.sort((a, b) => (+a.CMC - +b.CMC) || a.name.localeCompare(b.name));
-    const n = cs.reduce((s, c) => s + c.qty, 0);
-    return `<div class="group"><h3>${label}<span>${n}</span></h3><ul class="cards">${cs.map(c =>
-      li(c.name, { qty: c.qty, badge: badgeFor(c.name), set: c.Set, num: c["Collector Number"] })).join("")}</ul></div>`;
-  }).join("");
-  const proxiedInCube = [...merged.keys()].filter(n => proxySet.has(norm(n))).length;
-  $("cube-meta").innerHTML = `${cube.length} cards · ${proxiedInCube} unique proxied · <a href="${esc(lists.cube.url)}" target="_blank" rel="noopener">CubeCobra</a>`;
-
-  // Proxies
-  const sortAZ = a => [...a].sort((x, y) => x.localeCompare(y));
-  $("proxy-list").innerHTML = sortAZ(lists.proxies).map(n => li(n)).join("");
-  $("need-list").innerHTML = sortAZ(lists.need_proxy).map(n => li(n)).join("");
-  const have = lists.proxies.length, need = lists.need_proxy.length;
-  $("proxy-count").textContent = have; $("need-count").textContent = need;
-  $("proxy-bar").style.width = `${Math.round(100 * have / (have + need))}%`;
-  $("proxy-meta").textContent = `${have} of ${have + need} printed`;
-
-  // Loans and non-cube
-  $("loan-panel").innerHTML = lists.cube_loans.map(l => `<h3>${esc(l.deck)} <span>borrowed from ${esc(l.location)}</span></h3>
-    <ul class="cards">${l.cards.map(n => li(n)).join("")}</ul>`).join("");
-  $("noncube-list").innerHTML = lists.noncube.map(c => li(c.name, { qty: c.qty })).join("");
-  $("noncube-count").textContent = lists.noncube.reduce((s, c) => s + c.qty, 0);
-
-  $("stats").innerHTML = `<span><b>${lists.decks.length}</b> decks</span><span><b>${cube.length}</b> cube cards</span><span><b>${have}</b> proxies</span><span><b>${need}</b> to print</span>`;
+  cubeApp(cubeRows, lists, proxySet);
 
   // Collection: data/collection.csv from a TCGplayer export, if present.
-  try {
-    const rows = parseCSV(await load("data/collection.csv"));
-    const cols = Object.keys(rows[0] || {});
-    const pick = (...re) => cols.find(c => re.some(r => r.test(c)));
-    const nameC = pick(/^(product )?name$/i, /name/i), qtyC = pick(/quantity|qty|count/i), setC = pick(/^set( name)?$/i, /set/i),
-          condC = pick(/condition/i), priceC = pick(/market price|price/i);
-    const shown = [qtyC, nameC, setC, condC, priceC].filter(Boolean);
-    const total = qtyC ? rows.reduce((s, r) => s + (+r[qtyC] || 0), 0) : rows.length;
-    $("coll-meta").textContent = `${total} cards · ${rows.length} rows`;
-    $("coll-body").innerHTML = `<div class="table-wrap"><table><thead><tr>${shown.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${
-      rows.map(r => `<tr data-name="${esc(norm(r[nameC] || ""))}">${shown.map(c => c === nameC ? `<td>${card(r[c])}</td>`
-        : `<td class="${c === qtyC || c === priceC ? "num" : ""}">${esc(r[c])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
-  } catch {
-    $("coll-body").innerHTML = `<div class="empty"><strong>No collection file yet.</strong>
-      <span>Export your collection from TCGplayer as CSV and save it as <code>data/collection.csv</code>. This section fills in on its own.</span></div>`;
+  let rows = [];
+  try { rows = parseCSV(await load("data/collection.csv")); } catch {}
+  const owned = new Map(), images = new Map();
+  for (const r of rows) {
+    owned.set(norm(r.Name || ""), (owned.get(norm(r.Name || "")) || 0) + (+r.Quantity || 0));
+    if (r.Image) images.set(norm(r.Name), r.Image);
   }
+  decksApp(await load(DECKS, "json"), { owned, images, proxySet });
+  collectionApp(rows, owned, images);
 })().catch(e => { document.querySelector("main").insertAdjacentHTML("afterbegin", `<p class="note">Couldn't load the lists (${esc(e.message)}). Open this page from a web server, not the file directly.</p>`); });
 
-// Search filters every list row, deck tile and table row by name.
-$("q").addEventListener("input", e => {
-  const q = norm(e.target.value.trim());
-  document.querySelectorAll("[data-name]").forEach(el => el.classList.toggle("hidden-by-search", !!q && !el.dataset.name.includes(q)));
-  document.querySelectorAll(".group, .panel").forEach(g => {
-    const items = g.querySelectorAll("li[data-name]");
-    if (items.length) g.classList.toggle("hidden-by-search", !!q && ![...items].some(li => !li.classList.contains("hidden-by-search")));
+// Views: the tab strip shows one section at a time; decks is home.
+const VIEWS = ["decks", "cube", "collection"];
+function route() {
+  const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "decks";
+  VIEWS.forEach(id => $(id).hidden = id !== v);
+  document.querySelectorAll("nav.tabs a").forEach(a => a.toggleAttribute("aria-current", a.hash === "#" + v));
+  scrollTo(0, 0);
+}
+addEventListener("hashchange", route);
+route();
+addEventListener("load", () => scrollTo(0, 0));  // undo the browser's jump to the #fragment on first load
+
+// Deck editor. Each deck's list is plain text ("4 Force of Will", one per line; a "Sideboard" line, or failing that
+// the first blank line, starts the sideboard), so lists paste in from MTGGoldfish, Moxfield or MTGO as-is.
+const DECKS = "data/decks.json";
+function parseList(text) {
+  const lines = text.split("\n"), explicit = lines.some(l => /^\s*(sideboard|sb)\s*:?\s*$/i.test(l));
+  const main = new Map(), side = new Map();
+  let cur = main;
+  for (let line of lines) {
+    line = line.trim();
+    if (!line) { if (!explicit && main.size) cur = side; continue; }
+    if (/^(sideboard|sb)\s*:?$/i.test(line)) { cur = side; continue; }
+    if (/^(deck|main(board)?|companion|commander)\s*:?$/i.test(line) || line.startsWith("//")) continue;
+    let to = cur;
+    if (/^sb:\s*/i.test(line)) { to = side; line = line.replace(/^sb:\s*/i, ""); }
+    const m = line.match(/^(\d+)\s*x?\s+(.+)$/i);
+    const qty = m ? +m[1] : 1;
+    const name = (m ? m[2] : line).replace(/\s+\([A-Z0-9]{2,6}\)(\s+\S+)?(\s+\*F\*)?$/i, "").trim();
+    to.set(name, (to.get(name) || 0) + qty);
+  }
+  const arr = m => [...m].map(([name, qty]) => ({ name, qty }));
+  return { main: arr(main), side: arr(side) };
+}
+const total = cs => cs.reduce((s, c) => s + c.qty, 0);
+
+function decksApp(data, { owned, images, proxySet }) {
+  const decks = data.decks;
+  let sel = 0, timer;
+  try { sel = Math.min(+localStorage.getItem("deck") || 0, Math.max(decks.length - 1, 0)); } catch {}
+  const state = (text, bad) => { const el = $("save-state"); if (el) { el.textContent = text; el.classList.toggle("bad", !!bad); } };
+
+  async function save() {
+    state("Saving…");
+    try {
+      const res = await fetch(DECKS, { method: "PUT", headers: { "Content-Type": "application/json", "X-Static-Write": "1" },
+        body: JSON.stringify({ decks }, null, 2) + "\n" });
+      res.ok ? state("Saved") : state(`Not saved (${res.status})`, true);
+    } catch { state("Not saved (server unreachable)", true); }
+  }
+  const queue = () => { state("Editing…"); clearTimeout(timer); timer = setTimeout(save, 600); };
+
+  function nav() {
+    const btn = (d, i) => `<button type="button" data-i="${i}" class="${i === sel ? "on" : ""}">${esc(d.name || "Untitled")}<span>${total(parseList(d.list).main) || ""}</span></button>`;
+    const groups = [["legacy", "Legacy"], ["modern", "Modern"], ["", "No format"]].map(([f, label]) =>
+      [label, decks.map((d, i) => [d, i]).filter(([d]) => (d.format || "") === f)]).filter(([, ds]) => ds.length);
+    $("deck-nav").innerHTML = groups.map(([label, ds]) => (groups.length > 1 ? `<h3>${label}</h3>` : "") + ds.map(([d, i]) => btn(d, i)).join("")).join("")
+      + `<button type="button" class="new" data-new>+ New deck</button>`;
+  }
+  // Format legality from Scryfall, fetched in batches of 75 for names not seen yet. null = no such card.
+  const legal = new Map(), pending = new Set();
+  let legalTimer;
+  function fetchLegality(names) {
+    names.filter(n => !legal.has(norm(n))).forEach(n => pending.add(n));
+    if (!pending.size) return;
+    clearTimeout(legalTimer);
+    legalTimer = setTimeout(async () => {
+      const batch = [...pending].slice(0, 75);
+      batch.forEach(n => pending.delete(n));
+      try {
+        const res = await fetch("https://api.scryfall.com/cards/collection", { method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ identifiers: batch.map(name => ({ name })) }) }).then(r => r.json());
+        for (const c of res.data) { legal.set(norm(c.name), c.legalities); legal.set(norm(c.name.split(" // ")[0]), c.legalities); }
+        for (const nf of res.not_found) legal.set(norm(nf.name), null);
+      } catch { return; }
+      if (decks[sel]) cardsPanel(decks[sel]);
+      if (pending.size) fetchLegality([]);
+    }, 600);  // Scryfall: ~2 requests/second on /cards/collection
+  }
+  // Each card shows legality in the deck's format, then how many you own (collection) or whether it's proxied.
+  function cardsPanel(d) {
+    const { main, side } = parseList(d.list);
+    fetchLegality([...main, ...side].map(c => c.name));
+    let short = 0, illegal = 0, unknown = 0;
+    const row = c => {
+      const have = owned.get(norm(c.name)) || 0, proxied = proxySet.has(norm(c.name));
+      const l = legal.get(norm(c.name)), status = d.format && l ? l[d.format] : "legal";
+      if (legal.has(norm(c.name)) && l === null) { unknown++; return li(c.name, { qty: c.qty, badge: "bad", label: "unknown card" }); }
+      if (!proxied && have < c.qty) short += c.qty - have;
+      if (status !== "legal" && status !== "restricted") { illegal += c.qty; return li(c.name, { qty: c.qty, badge: "bad", label: status === "banned" ? "banned" : "not legal", img: images.get(norm(c.name)) }); }
+      const badge = proxied ? "proxy" : have < c.qty ? "need" : "";
+      return li(c.name, { qty: c.qty, badge, label: proxied ? "proxy" : `own ${have}`, img: images.get(norm(c.name)) });
+    };
+    const group = (label, cs) => cs.length ? `<div class="group"><h3>${label}<span>${total(cs)}</span></h3><ul class="cards">${cs.map(row).join("")}</ul></div>` : "";
+    const body = group("Main", main) + group("Sideboard", side);
+    const fmt = { legacy: "Legacy", modern: "Modern" }[d.format];
+    $("deck-meta").textContent = main.length ? [`${total(main)} main`, `${total(side)} side`, short ? `${short} short` : "all owned or proxied",
+      fmt && (illegal ? `${illegal} not legal in ${fmt}` : `${fmt} legal`), unknown && `${unknown} unknown`].filter(Boolean).join(" · ") : "";
+    $("deck-cards").innerHTML = body || `<p class="note">Paste or type a list on the left and the cards show up here, checked against your collection.</p>`;
+  }
+  function editor() {
+    const d = decks[sel];
+    if (!d) { $("editor").innerHTML = `<div class="empty"><strong>No decks yet.</strong><span>Start one with “New deck”.</span></div>`; return; }
+    $("editor").innerHTML = `
+      <div class="row"><input class="title" id="d-name" value="${esc(d.name)}" aria-label="Deck name" placeholder="Deck name">
+        <span class="save-state" id="save-state"></span>
+        <button type="button" class="ghost" id="d-del">Delete</button></div>
+      <div class="edit-split">
+        <div class="editor">
+          <label class="field"><span>Format</span><select id="d-format">
+            ${[["", "—"], ["legacy", "Legacy"], ["modern", "Modern"]].map(([v, t]) => `<option value="${v}"${(d.format || "") === v ? " selected" : ""}>${t}</option>`).join("")}</select></label>
+          <label class="field"><span>List link</span><input id="d-url" type="url" value="${esc(d.url)}" placeholder="https://www.mtggoldfish.com/…"></label>
+          <label class="field"><span>Notes</span><textarea id="d-notes" rows="3">${esc(d.notes)}</textarea></label>
+          <label class="field"><span>Decklist</span><textarea class="list" id="d-list" spellcheck="false" placeholder="4 Force of Will&#10;4 Brainstorm&#10;…&#10;&#10;Sideboard&#10;2 Flusterstorm">${esc(d.list)}</textarea></label>
+        </div>
+        <div class="editor"><div class="head"><h2>Cards</h2><span class="meta" id="deck-meta"></span></div>
+          ${d.url ? `<a href="${esc(d.url)}" target="_blank" rel="noopener">Open list link</a>` : ""}<div id="deck-cards"></div></div>
+      </div>`;
+    cardsPanel(d);
+    const bind = (id, key, after) => $(id).addEventListener("input", e => { d[key] = e.target.value; after?.(); queue(); });
+    bind("d-name", "name", nav);
+    bind("d-url", "url");
+    $("d-format").addEventListener("change", e => { d.format = e.target.value; nav(); cardsPanel(d); queue(); });
+    bind("d-notes", "notes");
+    bind("d-list", "list", () => { cardsPanel(d); nav(); });
+    $("d-del").addEventListener("click", () => {
+      if (!confirm(`Delete “${d.name || "Untitled"}”? This can't be undone from the page.`)) return;
+      decks.splice(sel, 1); select(Math.max(0, sel - 1)); save();
+    });
+  }
+  function select(i) { sel = i; try { localStorage.setItem("deck", i); } catch {} nav(); editor(); }
+  $("deck-nav").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.hasAttribute("data-new")) { decks.push({ name: "New deck", format: "", url: "", notes: "", list: "" }); select(decks.length - 1); $("d-name").select(); save(); }
+    else select(+b.dataset.i);
   });
-});
+  select(sel);
+}
+
+// Cube editor. Edits data/cube.csv in place (all CubeCobra columns kept) and proxy status in data/lists.json.
+// scripts/update_cube.sh re-downloads from CubeCobra and would overwrite edits made here.
+const putFile = (path, body, type) => fetch(path, { method: "PUT", headers: { "Content-Type": type, "X-Static-Write": "1" }, body });
+const toCSV = (rows, head = Object.keys(rows[0])) => {
+  return [head.join(","), ...rows.map(r => head.map(h => `"${String(r[h] ?? "").replace(/"/g, '""')}"`).join(","))].join("\r\n") + "\r\n";  // CubeCobra's own format
+};
+const scry = async path => { const r = await fetch(`https://api.scryfall.com${path}`); if (!r.ok) throw new Error(r.status); return r.json(); };
+
+function cubeApp(rows, lists, proxySet) {
+  const needSet = new Set(lists.need_proxy.map(norm));
+  const state = (text, bad) => { $("cube-state").textContent = text; $("cube-state").classList.toggle("bad", !!bad); };
+  async function save(path, body, type) {
+    state("Saving…");
+    try { const res = await putFile(path, body, type); res.ok ? state("Saved") : state(`Not saved (${res.status})`, true); }
+    catch { state("Not saved (server unreachable)", true); }
+  }
+  const saveCube = () => save("data/cube.csv", toCSV(rows), "text/csv");
+  const saveLists = () => save("data/lists.json", JSON.stringify(lists, null, 2) + "\n", "application/json");
+
+  function render() {
+    const cube = rows.filter(c => c.board === "mainboard");
+    // Merge duplicates, group, sort by CMC then name.
+    const merged = new Map();
+    for (const c of cube) { const m = merged.get(c.name); m ? m.qty++ : merged.set(c.name, { ...c, qty: 1 }); }
+    const buckets = GROUPS.map(([label]) => [label, []]);
+    for (const c of merged.values()) buckets[GROUPS.findIndex(([, test]) => test(c))][1].push(c);
+    const row = c => {
+      const n = norm(c.name), b = proxySet.has(n) ? "proxy" : needSet.has(n) ? "need" : "";
+      return `<li data-name="${esc(n)}"><span class="qty">${c.qty}×</span>${card(c.name, { set: c.Set, num: c["Collector Number"] })}
+        <button type="button" class="badge ${b || "mark"}" data-cycle="${esc(c.name)}">${b === "need" ? "to print" : b || "tag"}</button>
+        <button type="button" class="x" data-rm="${esc(c.name)}" aria-label="Remove one ${esc(c.name)}">×</button></li>`;
+    };
+    $("cube-list").innerHTML = buckets.filter(([, cs]) => cs.length).map(([label, cs]) => {
+      cs.sort((a, b) => (+a.CMC - +b.CMC) || a.name.localeCompare(b.name));
+      return `<div class="group"><h3>${label}<span>${cs.reduce((s, c) => s + c.qty, 0)}</span></h3><ul class="cards">${cs.map(row).join("")}</ul></div>`;
+    }).join("");
+    const names = [...merged.keys()].map(norm);
+    $("cube-meta").innerHTML = `${cube.length} cards · ${names.filter(n => proxySet.has(n)).length} proxied · ${names.filter(n => needSet.has(n)).length} to print · <a href="${esc(lists.cube.url)}" target="_blank" rel="noopener">CubeCobra</a>`;
+  }
+
+  $("cube-list").addEventListener("click", e => {
+    const rm = e.target.closest("[data-rm]"), cyc = e.target.closest("[data-cycle]");
+    if (rm) {
+      const i = rows.findLastIndex(c => c.board === "mainboard" && c.name === rm.dataset.rm);
+      if (i >= 0) { rows.splice(i, 1); render(); saveCube(); }
+    } else if (cyc) {
+      // none → proxy → to print → none
+      const name = cyc.dataset.cycle, n = norm(name), drop = list => list.filter(x => norm(x) !== n);
+      if (proxySet.has(n)) { proxySet.delete(n); lists.proxies = drop(lists.proxies); needSet.add(n); lists.need_proxy.push(name); }
+      else if (needSet.has(n)) { needSet.delete(n); lists.need_proxy = drop(lists.need_proxy); }
+      else { proxySet.add(n); lists.proxies.push(name); }
+      render(); saveLists();
+    }
+  });
+
+  let acTimer;
+  $("cube-q").addEventListener("input", e => {
+    clearTimeout(acTimer);
+    const q = e.target.value.trim();
+    if (q.length < 2) return;
+    acTimer = setTimeout(async () => {
+      try { $("cube-ac").innerHTML = (await scry(`/cards/autocomplete?q=${encodeURIComponent(q)}`)).data.map(n => `<option value="${esc(n)}">`).join(""); } catch {}
+    }, 250);
+  });
+  $("cube-add").addEventListener("submit", async e => {
+    e.preventDefault();
+    const q = $("cube-q").value.trim();
+    if (!q) return;
+    state("Looking up…");
+    let c;
+    try { c = await scry(`/cards/named?fuzzy=${encodeURIComponent(q)}`); } catch { return state(`No card named “${q}”`, true); }
+    const colors = (/Land/.test(c.type_line) ? c.color_identity : c.colors || c.card_faces?.[0]?.colors || []).slice().sort().join("");
+    const blank = Object.fromEntries(Object.keys(rows[0]).map(h => [h, ""]));
+    rows.push({ ...blank, name: c.name, CMC: String(c.cmc ?? 0), Type: c.type_line.replace(/ — /g, " - "), Color: colors, Set: c.set,
+      "Collector Number": c.collector_number, Rarity: c.rarity, status: "Not Owned", Finish: "Non-foil", board: "mainboard",
+      maybeboard: "false", "MTGO ID": "-1", Custom: "false", Voucher: "false", Artist: c.artist || "" });
+    $("cube-q").value = "";
+    render(); saveCube();
+  });
+  render();
+}
+
+// Collection editor. Edits data/collection.csv in place; scripts/ingest_tcgplayer.py regenerates it from a
+// TCGplayer paste and would replace these edits. Prices come from Scryfall (TCGplayer market, updated daily) by each
+// row's Scryfall ID: refreshed on the first visit each day, or with "Update prices".
+const COLL_HEAD = ["Quantity", "Name", "Version", "Price", "Priced", "Scryfall ID", "Image", "Art"];
+const today = () => new Date().toLocaleDateString("en-CA");  // YYYY-MM-DD, local
+const priceOf = (c, version) => {
+  const p = c.prices || {};
+  return (/\bFoil\b/.test(version) ? p.usd_foil || p.usd : p.usd || p.usd_foil) || "";
+};
+const usd = v => v === "" || v == null ? "" : "$" + (+v).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+function collectionApp(rows, owned, images) {
+  let sort = { key: "Name", dir: 1 }, timer;
+  const state = (text, bad) => { $("coll-state").textContent = text; $("coll-state").classList.toggle("bad", !!bad); };
+  async function save() {
+    clearTimeout(timer); state("Saving…");
+    try { const res = await putFile("data/collection.csv", toCSV(rows, COLL_HEAD), "text/csv"); res.ok ? state("Saved") : state(`Not saved (${res.status})`, true); }
+    catch { state("Not saved (server unreachable)", true); }
+  }
+  const queue = () => { state("Editing…"); clearTimeout(timer); timer = setTimeout(save, 600); };
+  // Keep the decks page's ownership check in step with edits.
+  function sync() {
+    owned.clear();
+    for (const r of rows) { owned.set(norm(r.Name), (owned.get(norm(r.Name)) || 0) + (+r.Quantity || 0)); if (r.Image) images.set(norm(r.Name), r.Image); }
+    const shown = $("coll-body").querySelectorAll("tbody tr").length;
+    const priced = rows.map(r => r.Priced).filter(Boolean).sort()[0];
+    $("coll-meta").textContent = `${rows.reduce((s, r) => s + (+r.Quantity || 0), 0)} cards · ${rows.length} unique${shown < rows.length ? ` · ${shown} shown` : ""}${priced ? ` · prices from Scryfall, ${priced}` : ""}`;
+  }
+  function render() {
+    const q = norm($("coll-filter").value.trim());
+    const cmp = sort.key === "Quantity" || sort.key === "Price" ? (a, b) => (+a[sort.key] || 0) - (+b[sort.key] || 0) : (a, b) => (a[sort.key] || "").localeCompare(b[sort.key] || "");
+    const idx = rows.map((r, i) => i).filter(i => !q || norm(`${rows[i].Name} ${rows[i].Version}`).includes(q))
+      .sort((a, b) => sort.dir * cmp(rows[a], rows[b]) || rows[a].Name.localeCompare(rows[b].Name));
+    const th = (key, label) => `<th${/Quantity|Price/.test(key) ? ' class="num"' : ""}${sort.key === key ? ` aria-sort="${sort.dir > 0 ? "ascending" : "descending"}"` : ""}><button type="button" class="sort" data-sort="${key}">${label}${sort.key === key ? (sort.dir > 0 ? " ▲" : " ▼") : ""}</button></th>`;
+    $("coll-body").innerHTML = rows.length ? `<div class="table-wrap"><table><thead><tr><th></th>${th("Quantity", "Qty")}${th("Name", "Name")}${th("Version", "Version")}${th("Price", "Price")}<th></th></tr></thead><tbody>${
+      idx.map(i => { const r = rows[i]; return `<tr data-i="${i}" data-name="${esc(norm(r.Name))}">${artCell(r.Image, r.Art)}
+        <td><input class="qty-in" type="number" min="0" value="${esc(r.Quantity)}" aria-label="Quantity of ${esc(r.Name)}"></td>
+        <td>${card(r.Name, { img: r.Image })}</td>
+        <td class="ver"><input class="ver-in" value="${esc(r.Version || "")}" aria-label="Version of ${esc(r.Name)}"></td>
+        <td class="num"${r.Priced ? ` title="Scryfall, ${esc(r.Priced)}"` : ""}>${usd(r.Price)}</td>
+        <td><button type="button" class="x" aria-label="Remove ${esc(r.Name)}">×</button></td></tr>`; }).join("")}</tbody></table></div>`
+      : `<div class="empty"><strong>No cards yet.</strong><span>Add cards above, or paste your TCGplayer collection into <code>data/tcgplayer.txt</code> and run <code>scripts/ingest_tcgplayer.py</code>.</span></div>`;
+    sync();
+  }
+  const rowOf = e => rows[+e.target.closest("tr")?.dataset.i];
+  $("coll-body").addEventListener("click", e => {
+    const s = e.target.closest("[data-sort]");
+    if (s) { sort = { key: s.dataset.sort, dir: sort.key === s.dataset.sort ? -sort.dir : /Quantity|Price/.test(s.dataset.sort) ? -1 : 1 }; return render(); }
+    if (e.target.closest("button.x")) { const r = rowOf(e); if (confirm(`Remove ${r.Name} (${r.Version}) from the collection?`)) { rows.splice(rows.indexOf(r), 1); render(); save(); } }
+  });
+  $("coll-body").addEventListener("input", e => {
+    const r = rowOf(e); if (!r) return;
+    if (e.target.matches(".qty-in")) r.Quantity = String(Math.max(0, parseInt(e.target.value) || 0));
+    if (e.target.matches(".ver-in")) r.Version = e.target.value;
+    sync(); queue();
+  });
+  $("coll-filter").addEventListener("input", render);
+
+  let acTimer;
+  $("coll-q").addEventListener("input", e => {
+    clearTimeout(acTimer);
+    const q = e.target.value.trim();
+    if (q.length < 2) return;
+    acTimer = setTimeout(async () => {
+      try { $("coll-ac").innerHTML = (await scry(`/cards/autocomplete?q=${encodeURIComponent(q)}`)).data.map(n => `<option value="${esc(n)}">`).join(""); } catch {}
+    }, 250);
+  });
+  $("coll-add").addEventListener("submit", async e => {
+    e.preventDefault();
+    const q = $("coll-q").value.trim();
+    if (!q) return;
+    state("Looking up…");
+    let c;
+    try { c = await scry(`/cards/named?fuzzy=${encodeURIComponent(q)}`); } catch { return state(`No card named “${q}”`, true); }
+    const uris = c.image_uris || c.card_faces?.[0]?.image_uris || {};
+    const existing = rows.find(r => r.Name === c.name && r.Version === c.set_name);
+    if (existing) existing.Quantity = String((+existing.Quantity || 0) + 1);
+    else rows.push({ Quantity: "1", Name: c.name, Version: c.set_name, Price: priceOf(c, c.set_name), Priced: today(), "Scryfall ID": c.id, Image: uris.normal || "", Art: uris.art_crop || "" });
+    $("coll-q").value = ""; $("coll-filter").value = c.name;
+    render(); save();
+  });
+
+  async function refreshPrices() {
+    const ids = [...new Set(rows.map(r => r["Scryfall ID"]).filter(Boolean))];
+    if (!ids.length) return;
+    $("coll-prices").disabled = true; state("Updating prices…");
+    const cards = new Map();
+    try {
+      for (let i = 0; i < ids.length; i += 75) {
+        if (i) await new Promise(res => setTimeout(res, 600));  // Scryfall: ~2 requests/second on /cards/collection
+        const res = await fetch("https://api.scryfall.com/cards/collection", { method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ identifiers: ids.slice(i, i + 75).map(id => ({ id })) }) });
+        if (!res.ok) throw new Error(res.status);
+        for (const c of (await res.json()).data) cards.set(c.id, c);
+      }
+    } catch (e) { $("coll-prices").disabled = false; return state(`Prices not updated (${e.message})`, true); }
+    for (const r of rows) {
+      const c = cards.get(r["Scryfall ID"]);
+      if (c) { r.Price = priceOf(c, r.Version) || r.Price; r.Priced = today(); }
+    }
+    $("coll-prices").disabled = false;
+    render(); save();
+  }
+  $("coll-prices").addEventListener("click", refreshPrices);
+  render();
+  if (rows.some(r => r["Scryfall ID"] && (r.Priced || "") < today())) refreshPrices();
+}
 
 // Hover preview.
 const pv = $("preview");
@@ -288,11 +594,11 @@ function show(el, x, y) {
   pv.style.top = Math.max(8, Math.min(y - h / 2, innerHeight - h - 8)) + "px";
   pv.hidden = false;
 }
-document.addEventListener("mouseover", e => { const el = e.target.closest(".cn"); if (el) show(el, e.clientX, e.clientY); });
-document.addEventListener("mousemove", e => { if (!pv.hidden && e.target.closest(".cn")) show(e.target.closest(".cn"), e.clientX, e.clientY); });
-document.addEventListener("mouseout", e => { if (e.target.closest(".cn")) pv.hidden = true; });
-document.addEventListener("focusin", e => { const el = e.target.closest(".cn"); if (el) { const r = el.getBoundingClientRect(); show(el, r.right, r.top + r.height / 2); } });
-document.addEventListener("focusout", e => { if (e.target.closest(".cn")) pv.hidden = true; });
+document.addEventListener("mouseover", e => { const el = e.target.closest(".cn, .art"); if (el) show(el, e.clientX, e.clientY); });
+document.addEventListener("mousemove", e => { if (!pv.hidden && e.target.closest(".cn, .art")) show(e.target.closest(".cn, .art"), e.clientX, e.clientY); });
+document.addEventListener("mouseout", e => { if (e.target.closest(".cn, .art")) pv.hidden = true; });
+document.addEventListener("focusin", e => { const el = e.target.closest(".cn, .art"); if (el) { const r = el.getBoundingClientRect(); show(el, r.right, r.top + r.height / 2); } });
+document.addEventListener("focusout", e => { if (e.target.closest(".cn, .art")) pv.hidden = true; });
 </script>
 </body>
 </html>

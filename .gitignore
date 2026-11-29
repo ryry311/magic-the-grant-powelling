@@ -4,3 +4,4 @@ christmas/
 .claude/session-end.log
 .claude/current-sessions/
 .claude/settings.local.json
+__pycache__/

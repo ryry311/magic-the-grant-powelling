@@ -1,6 +1,6 @@
 # magic-the-grant-powelling
 
-Magic: The Gathering collection: binder (`collection/`), cards app (`christmas/`, gitignored until after Christmas), custom cards, `mtg.md`. Served by nayr on http://localhost:8886; files in `.writable` are saved from the page.
+Magic: The Gathering collection: binder (`collection/`), cards app (`christmas/`, gitignored until after Christmas), custom cards, `mtg.md`. Served by nayr on http://localhost:8885; files in `.writable` are saved from the page (the server reads `.writable` only at startup: `launchctl kickstart -k gui/$UID/com.ryan.web.magic-the-grant-powelling`). Binder: 3 views — decks editor (home), vintage cube editor, collection editor (seeded by `scripts/ingest_tcgplayer.py`, which overwrites page edits).
 
 <!-- session-kit: installed from ~/Repos/nayr/claude/session-kit (install.sh); edit it there, not here -->
 ## Session workflow — 1 Claude session = 1 file = 1 commit
