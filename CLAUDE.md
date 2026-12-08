@@ -26,6 +26,8 @@ number, two digits, from 01). Commit subject `<date>_<nn>: <summary>`, trailer `
    after asking the user something, or while a result is unverified.
 8. **`/pause` parks unfinished work and wraps** (`.claude/commands/pause.md`): what was found, ruled out, open
    questions and the next step go into a `threads/` file plus a todo pointer.
+9. **`/kill` abandons the goal and wraps** (`.claude/commands/kill.md`): undo this session's
+   work toward it, record what was tried and why it failed in the session file, close any thread, drop its todos.
 
 **Hooks** (`.claude/hooks/`, wired in `.claude/settings.json`):
 
