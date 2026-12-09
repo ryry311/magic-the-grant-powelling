@@ -20,7 +20,7 @@ For each person:
 
 - **Name:** their name + a title (e.g. "Amy, Keeper of the Snacks")
 - **Colors:** white (order, community), blue (cleverness), black (ambition), red (impulse, passion), green (nature, growth)
-- **Type:** Legendary Creature, with a subtype that fits them
+- **Type:** Legendary Creature — role type (Parent, Brother or Partner) + 2 official MTG creature types that fit them
 - **Ability:** an inside joke written as a real rules ability
 - **Flavor text:** a quote they actually said
 - **Art:** them, in their element
