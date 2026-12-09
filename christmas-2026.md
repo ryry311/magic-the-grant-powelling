@@ -21,7 +21,7 @@ For each person:
 - **Name:** their name + a title (e.g. "Amy, Keeper of the Snacks")
 - **Colors:** white (order, community), blue (cleverness), black (ambition), red (impulse, passion), green (nature, growth)
 - **Type:** Legendary Creature — role type (Parent, Brother or Partner) + 2 official MTG creature types that fit them
-- **Ability:** an inside joke written as a real rules ability
+- **Ability:** an inside joke written as a real rules ability, often under an italic ability word (*Cook* — …). No reminder text; family (role-type) effects are global (no "you control"); say Parent / Brother / Partner, never "Powell"
 - **Flavor text:** a quote they actually said
 - **Art:** them, in their element
 
